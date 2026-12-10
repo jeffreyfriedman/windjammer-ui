@@ -1,0 +1,18 @@
+name: Set up wj
+description: Install the pinned Windjammer compiler release (linux x86_64) onto PATH.
+inputs:
+  tag:
+    description: Release tag of jeffreyfriedman/windjammer to install
+    default: v0.50.0-rc.5
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/wj-bin"
+        curl -fsSL "https://github.com/jeffreyfriedman/windjammer/releases/download/${{ inputs.tag }}/wj-linux-x86_64.tar.gz" \
+          | tar xz -C "$RUNNER_TEMP/wj-bin"
+        chmod +x "$RUNNER_TEMP/wj-bin/wj"
+        echo "$RUNNER_TEMP/wj-bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/wj-bin/wj" --version
