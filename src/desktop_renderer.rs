@@ -305,24 +305,7 @@ impl DesktopRenderer {
                             })
                             .body(|ui| {
                                 // Body - fill remaining space
-                                Frame::new()
-                                    .inner_margin(Margin::same(8))
-                                    .show(ui, |ui| {
-                                        egui::ScrollArea::both().auto_shrink([false, false]).show(
-                                            ui,
-                                            |ui| {
-                                                for child in &body_children {
-                                                    self.render_vnode(ui, child);
-                                                }
-                                            },
-                                        );
-                                    });
-                            });
-                        } else {
-                            // No header, just render body
-                            Frame::new()
-                                .inner_margin(Margin::same(8))
-                                .show(ui, |ui| {
+                                Frame::new().inner_margin(Margin::same(8)).show(ui, |ui| {
                                     egui::ScrollArea::both().auto_shrink([false, false]).show(
                                         ui,
                                         |ui| {
@@ -332,6 +315,19 @@ impl DesktopRenderer {
                                         },
                                     );
                                 });
+                            });
+                        } else {
+                            // No header, just render body
+                            Frame::new().inner_margin(Margin::same(8)).show(ui, |ui| {
+                                egui::ScrollArea::both().auto_shrink([false, false]).show(
+                                    ui,
+                                    |ui| {
+                                        for child in &body_children {
+                                            self.render_vnode(ui, child);
+                                        }
+                                    },
+                                );
+                            });
                         }
                     });
                 });
