@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch windjammer-runtime (dev-dependency path ../windjammer, removed once the crate is published)
+        run: git clone --depth 1 --branch v0.50.0-rc.5 https://github.com/jeffreyfriedman/windjammer "$GITHUB_WORKSPACE/../windjammer"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Compiled library tests
