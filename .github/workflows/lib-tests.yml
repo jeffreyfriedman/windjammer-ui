@@ -1,0 +1,26 @@
+name: Library tests (compiled)
+
+# Compiled cargo tests of the library, including the generated *_test modules produced from
+# src/components_wj/*_test.wj. Runs on every pull request, whatever its base branch.
+on:
+  pull_request:
+  push:
+    branches: [ main, refactor/engine-phase16 ]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  SKIP_WJ_REGEN: 1
+
+jobs:
+  lib-tests:
+    name: cargo test --lib
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Compiled library tests
+        run: cargo test --lib
