@@ -1,5 +1,6 @@
 //! Realtime profiler + frame debugger foundation smoke tests (generated .wj components).
 
+use std::sync::Mutex;
 use windjammer_ui::components::generated::frame_debugger_panel::{
     FrameDebuggerPanel, FrameDebuggerViewState,
 };
@@ -11,6 +12,9 @@ use windjammer_ui::components::generated::traits::Renderable;
 use windjammer_ui::frame_trace_ffi::{
     test_clear_live_snapshot, test_set_live_snapshot, LiveFrameSnapshot, LiveScopeRow,
 };
+
+/// The live snapshot is process-global; tests that set it must not interleave.
+static LIVE_SNAPSHOT_GUARD: Mutex<()> = Mutex::new(());
 
 #[test]
 fn test_live_profiler_snapshot_mock_budget() {
@@ -69,6 +73,9 @@ fn test_live_profiler_snapshot_from_scope_rows() {
 
 #[test]
 fn test_realtime_profiler_panel_from_live_engine_snapshot() {
+    let _guard = LIVE_SNAPSHOT_GUARD
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     test_set_live_snapshot(LiveFrameSnapshot {
         frame_index: 99,
         frame_time_ms: 14.5,
@@ -103,6 +110,9 @@ fn test_realtime_profiler_panel_from_live_engine_snapshot() {
 
 #[test]
 fn test_frame_debugger_panel_from_live_trace() {
+    let _guard = LIVE_SNAPSHOT_GUARD
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     test_set_live_snapshot(LiveFrameSnapshot {
         frame_index: 12,
         frame_time_ms: 15.8,
