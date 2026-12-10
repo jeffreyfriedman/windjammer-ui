@@ -4,6 +4,11 @@ use windjammer_runtime::test::*;
 
 use crate::safe_dom_js::safe_dom_runtime_js;
 use crate::safe_dom_js::SAFE_DOM_RUNTIME_JS;
+#[inline]
+fn has(hay: &str, needle: &str) -> bool {
+    hay.contains(needle)
+}
+
 #[test]
 
 pub fn test_helper_defines_wjdom_once() {
@@ -17,17 +22,17 @@ pub fn test_helper_defines_wjdom_once() {
 pub fn test_helper_exposes_audited_api() {
     let js = SAFE_DOM_RUNTIME_JS.to_string();
     for name in ["setText", "note", "clear", "setSafeHtml", "sanitize", "safeUrl", "setTrustedHtml"] {
-        assert!({ let _temp0 = format!("{}: {}", name, name); js.contains(_temp0) }, "exports {}", name);
+        assert!({ let _temp0 = format!("{}: {}", name, name); has(&js, &_temp0) }, "exports {}", name);
     }
 }
 
 #[test]
 
 pub fn test_helper_blocks_script_capable_content() {
-    let js = SAFE_DOM_RUNTIME_JS.to_string();
-    assert!(js.contains(String::from("script|iframe|frame|frameset|object|embed|base|link|meta|noscript|template")), "blocked tags");
-    assert!(js.contains(String::from("n.indexOf('on') === 0")), "on* attributes removed");
-    assert!(js.contains(String::from("return '#';")), "unsafe schemes become #");
+    let js = safe_dom_runtime_js();
+    assert!(js.contains("script|iframe|frame|frameset|object|embed|base|link|meta|noscript|template"), "blocked tags");
+    assert!(js.contains("n.indexOf('on') === 0"), "on* attributes removed");
+    assert!(js.contains("return '#';"), "unsafe schemes become #");
 }
 
 #[test]

@@ -26,20 +26,20 @@ pub fn test_text_escape_neutralizes_markup_characters() {
 #[test]
 
 pub fn test_escape_is_not_idempotent_so_double_escaping_is_visible() {
-    assert_eq!(escape_text("&lt;"), "&amp;lt;");
+    assert_eq!(escape_text("&lt;").into_string(), "&amp;lt;");
 }
 
 #[test]
 
 pub fn test_unicode_is_preserved() {
-    assert_eq!(escape_text("héllo 日本語 🚀 <b>"), "héllo 日本語 🚀 &lt;b&gt;");
+    assert_eq!(escape_text("héllo 日本語 🚀 <b>").into_string(), "héllo 日本語 🚀 &lt;b&gt;");
 }
 
 #[test]
 
 pub fn test_attr_breakout_quotes_are_escaped() {
-    assert_eq!(escape_attr("\" onmouseover=\"x"), "&quot; onmouseover=&quot;x");
-    assert_eq!(escape_attr("' onfocus='x"), "&#39; onfocus=&#39;x");
+    assert_eq!(escape_attr("\" onmouseover=\"x").into_string(), "&quot; onmouseover=&quot;x");
+    assert_eq!(escape_attr("' onfocus='x").into_string(), "&#39; onfocus=&#39;x");
 }
 
 #[test]
@@ -64,7 +64,7 @@ pub fn test_safe_urls_pass_through() {
 
 pub fn test_entity_encoded_scheme_is_not_decoded_here_but_is_escaped_on_output() {
     let u = sanitize_url("javascript&colon;alert(1)".to_string());
-    assert_eq!(escape_attr(&u), "javascript&amp;colon;alert(1)");
+    assert_eq!(escape_attr(&u).into_string(), "javascript&amp;colon;alert(1)");
 }
 
 #[test]
@@ -110,9 +110,9 @@ pub fn test_safe_attr_drops_inline_handlers_and_sanitizes_urls() {
 #[test]
 
 pub fn test_raw_html_text_escapes_and_new_is_verbatim() {
-    assert_eq!(RawHtml::text("<b>&\"x\"</b>".to_string()), "&lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt;");
-    assert_eq!(RawHtml::new("<b>ok</b>".to_string()), "<b>ok</b>");
+    assert_eq!(RawHtml::text("<b>&\"x\"</b>".to_string()).value, "&lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt;");
+    assert_eq!(RawHtml::new("<b>ok</b>".to_string()).value, "<b>ok</b>");
     assert!(RawHtml::empty().is_empty(), "empty is empty");
-    assert_eq!(RawHtml::from_escaped(&escape_text("<")), "&lt;");
+    assert_eq!(RawHtml::from_escaped(&escape_text("<")).value, "&lt;");
 }
 

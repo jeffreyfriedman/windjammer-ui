@@ -161,7 +161,7 @@ fn write_html(vnode: &crate::simple_vnode::VNode, out: &mut String) {
             out.push_str(tag);
             for (key, value) in attrs {
                 if let VAttr::Static(v) | VAttr::Dynamic(v) = value {
-                    out.push_str(&format!(" {}=\"{}\"", key, escape_attr(v).as_str()));
+                    out.push_str(&format!(" {}=\"{}\"", key, escape_attr(v).into_string()));
                 }
             }
             out.push('>');
@@ -175,7 +175,7 @@ fn write_html(vnode: &crate::simple_vnode::VNode, out: &mut String) {
             out.push_str(tag);
             out.push('>');
         }
-        VNode::Text(text) => out.push_str(escape_text(text).as_str()),
+        VNode::Text(text) => out.push_str(&escape_text(text).into_string()),
         VNode::RawHtml(html) => out.push_str(html),
     }
 }
