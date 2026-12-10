@@ -1,0 +1,95 @@
+// Hand-written Rust ratchet (roadmap U5, item P0).
+//
+// Counts the lines and files of tracked `.rs` files, except those under
+// `target/` and `src/components/generated/`, and compares them with
+// `tools/rs_ratchet.baseline` (one line: `<lines> <files>`).
+//
+//   above the baseline  -> fail: hand-written Rust may only go down
+//   below the baseline  -> fail: lower the baseline in the same PR, so each win is locked in
+//   equal               -> pass
+//
+// Run from any directory inside the checkout:
+//
+//   wj run --interpret --allow process=git tools/rs_ratchet.wj
+//
+// Exit codes: 0 pass, 1 ratchet violation, 2 tool error.
+use std::fs
+use std::process
+
+fn is_counted(path: string) -> bool {
+    if !path.ends_with(".rs") {
+        return false
+    }
+    if path.starts_with("target/") || path.contains("/target/") {
+        return false
+    }
+    if path.starts_with("src/components/generated/") {
+        return false
+    }
+    true
+}
+
+fn fail_tool(message: string) {
+    println("rs_ratchet: ${message}")
+    process::exit(2)
+}
+
+fn main() {
+    let top = match process::run_with_args("git", ["rev-parse", "--show-toplevel"]) {
+        Ok(out) => out.trim().to_string(),
+        Err(e) => {
+            fail_tool("not inside a git checkout: ${e}")
+            ""
+        },
+    }
+    let listing = match process::run_with_args("git", ["-C", top.clone(), "ls-files", "-z", "--", "*.rs"]) {
+        Ok(out) => out,
+        Err(e) => {
+            fail_tool("git ls-files failed: ${e}")
+            ""
+        },
+    }
+    let mut lines = 0
+    let mut files = 0
+    for path in listing.split("\0") {
+        // A tracked file deleted in the working tree is already gone from the count.
+        if is_counted(path.to_string()) && fs::exists("${top}/${path}") {
+            let text = match fs::read_to_string("${top}/${path}") {
+                Ok(t) => t,
+                Err(e) => {
+                    fail_tool("cannot read ${path}: ${e}")
+                    ""
+                },
+            }
+            lines = lines + text.matches("\n").count()
+            files = files + 1
+        }
+    }
+    let baseline_path = "${top}/tools/rs_ratchet.baseline"
+    let baseline_text = match fs::read_to_string(baseline_path.clone()) {
+        Ok(t) => t,
+        Err(e) => {
+            fail_tool("cannot read ${baseline_path}: ${e}")
+            ""
+        },
+    }
+    let parts: Vec<string> = baseline_text.trim().split(" ").map(|s| s.to_string()).collect()
+    if parts.len() != 2 {
+        fail_tool("${baseline_path} must hold exactly '<lines> <files>'")
+    }
+    let base_lines = parts[0].parse::<i64>().unwrap_or(-1)
+    let base_files = parts[1].parse::<i64>().unwrap_or(-1)
+    if base_lines < 0 || base_files < 0 {
+        fail_tool("${baseline_path} must hold two non-negative integers")
+    }
+    println("rs_ratchet: ${lines} lines in ${files} files (baseline ${base_lines} ${base_files})")
+    if lines > base_lines || files > base_files {
+        println("rs_ratchet: FAIL hand-written Rust went up; port it to .wj instead of adding .rs")
+        process::exit(1)
+    }
+    if lines < base_lines || files < base_files {
+        println("rs_ratchet: FAIL hand-written Rust went down; lower tools/rs_ratchet.baseline to '${lines} ${files}' in this PR")
+        process::exit(1)
+    }
+    println("rs_ratchet: ok")
+}
