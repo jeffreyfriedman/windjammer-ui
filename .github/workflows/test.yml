@@ -73,8 +73,10 @@ jobs:
           
           echo "✅ Version consistency check passed"
       
+      # Dependency-update PRs from Dependabot never bump the crate version
+      # (releases are cut deliberately), so the increment rule does not apply.
       - name: Check version increment (on PRs)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         run: |
           echo "🔍 Checking version increment..."
           
