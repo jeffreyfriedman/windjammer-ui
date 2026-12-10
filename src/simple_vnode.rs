@@ -56,7 +56,7 @@ impl VNode {
 
     /// Explicit opt-out of escaping.
     pub fn raw(html: crate::escape::RawHtml) -> Self {
-        VNode::RawHtml(html.0)
+        VNode::RawHtml(html.value)
     }
 
     /// Element key used for keyed reordering (`key` attribute), if any.
@@ -173,7 +173,7 @@ fn sanitize_attrs(attrs: &[(String, VAttr)]) -> Vec<(String, VAttr)> {
                 None
             }
             VAttr::Static(v) | VAttr::Dynamic(v) => {
-                crate::escape::safe_attr(name, v).map(VAttr::Static)
+                crate::escape::safe_attr(name.to_string(), v.to_string()).map(VAttr::Static)
             }
         };
         if let Some(c) = cleaned {

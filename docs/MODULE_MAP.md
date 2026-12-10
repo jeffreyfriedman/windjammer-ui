@@ -9,9 +9,9 @@ Each entry: single responsibility -> allowed dependencies. Lower layers never im
 | `reactivity.rs` | Public reactive API over signals | `signal` |
 | `reactivity_optimized.rs` | Experimental batched/SmallVec reactivity | std |
 | `signal_ffi.rs` | Signal access for generated code | `signal` |
-| `escape.rs` | Escape-by-default policy, URL/name sanitizing, `RawHtml` opt-out | std |
+| `components_wj/escape.wj` | Escape-by-default policy, URL/name sanitizing, `RawHtml` opt-out | std |
 | `vdom.rs` | LEGACY VNode tree + path diff (Component/Renderer/SSR/platform only) | std |
-| `safe_dom_js.rs` | `window.wjDom` helper embedded into JS runtimes (the only audited HTML sink) | std |
+| `components_wj/safe_dom_js.wj` | `window.wjDom` helper embedded into JS runtimes (the only audited HTML sink) | std |
 | `simple_vnode.rs` | Canonical VNode; `sanitized()` | `escape` |
 | `dom_patch/` | Keyed diff, `PatchOp`s, `DomPort`, `Mounted` (delegated events); `web.rs` is the wasm adapter | `simple_vnode`, `escape` (+ web-sys in `web.rs`) |
 | `kit_mount.rs` | Browser mount for kit components: delivers key/click/input/focus/scroll events to an `Interactive` model, patches its view, manages focus (wasm + `web`) | `dom_patch`, generated `a11y` |

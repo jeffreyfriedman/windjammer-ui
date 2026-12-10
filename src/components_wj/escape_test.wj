@@ -1,0 +1,126 @@
+// Tests for the escape kernel. Ported one-to-one from the former Rust unit tests in src/escape.rs.
+// Run interpreted (`wj test --interpret src/components_wj`) and compiled (`wj test src/components_wj`).
+
+use crate::escape::escape_attr
+use crate::escape::escape_text
+use crate::escape::is_valid_attr_name
+use crate::escape::is_valid_tag
+use crate::escape::safe_attr
+use crate::escape::sanitize_url
+use crate::escape::RawHtml
+
+fn payloads() -> Vec<string> {
+    [
+        "<script>alert(1)</script>",
+        "\" onmouseover=\"alert(1)",
+        "' onfocus='alert(1)",
+        "</div><img src=x onerror=alert(1)>",
+        "&lt;already&gt;",
+        "`backtick`",
+        "<svg/onload=alert(1)>",
+    ]
+}
+
+pub fn test_text_escape_neutralizes_markup_characters() {
+    for p in payloads() {
+        let e = escape_text(p).into_string()
+        assert(!e.contains("<") && !e.contains(">") && !e.contains("\"") && !e.contains("'"), "markup characters escaped: ${e}")
+    }
+}
+
+pub fn test_escape_is_not_idempotent_so_double_escaping_is_visible() {
+    assert_eq(escape_text("&lt;").as_str(), "&amp;lt;")
+}
+
+pub fn test_unicode_is_preserved() {
+    assert_eq(escape_text("héllo 日本語 🚀 <b>").as_str(), "héllo 日本語 🚀 &lt;b&gt;")
+}
+
+pub fn test_attr_breakout_quotes_are_escaped() {
+    assert_eq(escape_attr("\" onmouseover=\"x").as_str(), "&quot; onmouseover=&quot;x")
+    assert_eq(escape_attr("' onfocus='x").as_str(), "&#39; onfocus=&#39;x")
+}
+
+pub fn test_dangerous_url_schemes_are_neutralized() {
+    let urls = [
+        "javascript:alert(1)",
+        "JaVaScRiPt:alert(1)",
+        "  javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "java\nscript:alert(1)",
+        "\u{0001}javascript:alert(1)",
+        "vbscript:msgbox(1)",
+        "data:text/html,<script>alert(1)</script>",
+        "data:image/svg+xml;base64,AAAA",
+        "file:///etc/passwd",
+    ]
+    for u in urls {
+        assert_eq(sanitize_url(u), "#")
+    }
+}
+
+pub fn test_safe_urls_pass_through() {
+    let urls = [
+        "https://example.com/a?b=c:d",
+        "http://x.test",
+        "  https://example.com/leading-space",
+        "ht\ttps://example.com/tab-in-scheme",
+        "mailto:a@b.c",
+        "tel:+15551234",
+        "/path:with:colons",
+        "relative/path",
+        "#frag:ment",
+        "?q=a:b",
+        "data:image/png;base64,AAAA",
+        "",
+    ]
+    for u in urls {
+        assert_eq(sanitize_url(u), u)
+    }
+}
+
+pub fn test_entity_encoded_scheme_is_not_decoded_here_but_is_escaped_on_output() {
+    let u = sanitize_url("javascript&colon;alert(1)")
+    assert_eq(escape_attr(u).as_str(), "javascript&amp;colon;alert(1)")
+}
+
+pub fn test_tag_name_validation() {
+    assert(is_valid_tag("div") && is_valid_tag("my-element") && is_valid_tag("H1"), "valid tags")
+    let bad = ["", "1a", "div onclick=x", "a>b", "script", "SCRIPT", "iframe", "a/b"]
+    for t in bad {
+        assert(!is_valid_tag(t), "rejected tag: ${t}")
+    }
+}
+
+pub fn test_attr_name_validation() {
+    assert(is_valid_attr_name("data-x") && is_valid_attr_name("aria-label") && is_valid_attr_name("xlink:href"), "valid attr names")
+    let bad = ["", "a b", "a=b", "a\"b", "a>b", "a/b"]
+    for n in bad {
+        assert(!is_valid_attr_name(n), "rejected attr name: ${n}")
+    }
+}
+
+// "<dropped>" can never be an output of the inputs below, so it marks `None` unambiguously.
+fn attr_or_dropped(name: string, value: string) -> string {
+    match safe_attr(name, value) {
+        Some(v) => v,
+        None => "<dropped>",
+    }
+}
+
+pub fn test_safe_attr_drops_inline_handlers_and_sanitizes_urls() {
+    assert_eq(attr_or_dropped("onclick", "alert(1)"), "<dropped>")
+    assert_eq(attr_or_dropped("OnError", "x"), "<dropped>")
+    assert_eq(attr_or_dropped("on_click", "x"), "x")
+    assert_eq(attr_or_dropped("href", "javascript:x"), "#")
+    assert_eq(attr_or_dropped("HREF", "javascript:x"), "#")
+    assert_eq(attr_or_dropped("class", "a b"), "a b")
+    assert_eq(attr_or_dropped("a b", "x"), "<dropped>")
+}
+
+pub fn test_raw_html_text_escapes_and_new_is_verbatim() {
+    assert_eq(RawHtml::text("<b>&\"x\"</b>").as_str(), "&lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt;")
+    assert_eq(RawHtml::new("<b>ok</b>").as_str(), "<b>ok</b>")
+    assert(RawHtml::empty().is_empty(), "empty is empty")
+    assert_eq(RawHtml::from_escaped(escape_text("<")).as_str(), "&lt;")
+}

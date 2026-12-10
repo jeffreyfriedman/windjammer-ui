@@ -1,0 +1,193 @@
+// Output escaping: the single place that decides what is safe to emit as HTML.
+//
+// - `escape_text` / `escape_attr` return `Escaped`, a string known to be safe
+//   in text / quoted-attribute position.
+// - `RawHtml` is the explicit, greppable opt-out for trusted markup.
+// - `sanitize_url` neutralizes script-capable URL schemes.
+// - `is_valid_tag` / `is_valid_attr_name` reject names that could break out of markup.
+
+/// A string that has already been escaped for HTML output.
+@auto
+pub struct Escaped {
+    pub value: string,
+}
+
+impl Escaped {
+    pub fn as_str(self) -> string {
+        self.value
+    }
+
+    pub fn into_string(self) -> string {
+        self.value
+    }
+}
+
+/// Trusted HTML that bypasses escaping. Only construct from markup you control.
+///
+/// Every raw-markup call site is greppable (`RawHtml::new`). For plain text use
+/// `RawHtml::text`, which escapes.
+@auto
+pub struct RawHtml {
+    pub value: string,
+}
+
+impl RawHtml {
+    /// Trusted markup, emitted verbatim.
+    pub fn new(html: string) -> RawHtml {
+        RawHtml { value: html }
+    }
+
+    /// Plain text, escaped, as a (safe) `RawHtml` for slots that take markup.
+    pub fn text(text: string) -> RawHtml {
+        RawHtml { value: escape_text(text).into_string() }
+    }
+
+    pub fn empty() -> RawHtml {
+        RawHtml { value: "" }
+    }
+
+    pub fn as_str(self) -> string {
+        self.value
+    }
+
+    pub fn is_empty(self) -> bool {
+        self.value.len() == 0
+    }
+
+    /// An already-escaped string used as markup.
+    pub fn from_escaped(e: Escaped) -> RawHtml {
+        RawHtml { value: e.into_string() }
+    }
+}
+
+/// Escape for element text content.
+pub fn escape_text(input: string) -> Escaped {
+    let mut out = ""
+    for c in input.chars() {
+        if c == '&' {
+            out.push_str("&amp;")
+        } else if c == '<' {
+            out.push_str("&lt;")
+        } else if c == '>' {
+            out.push_str("&gt;")
+        } else if c == '"' {
+            out.push_str("&quot;")
+        } else if c == '\'' {
+            out.push_str("&#39;")
+        } else if c == '`' {
+            out.push_str("&#96;")
+        } else {
+            out.push(c)
+        }
+    }
+    Escaped { value: out }
+}
+
+/// Escape for a double- or single-quoted attribute value.
+pub fn escape_attr(input: string) -> Escaped {
+    escape_text(input)
+}
+
+/// Attributes whose value is a URL and must pass `sanitize_url`.
+pub fn is_url_attr(name: string) -> bool {
+    let n = name.to_lowercase()
+    n == "href" || n == "src" || n == "action" || n == "formaction" || n == "xlink:href" || n == "poster" || n == "data" || n == "cite" || n == "background" || n == "ping" || n == "srcset"
+}
+
+fn is_safe_scheme(head: string) -> bool {
+    head == "http" || head == "https" || head == "mailto" || head == "tel"
+}
+
+fn is_safe_data_image(probe: string) -> bool {
+    let types = ["png", "gif", "jpeg", "jpg", "webp"]
+    for t in types {
+        if probe.starts_with("data:image/${t};") || probe.starts_with("data:image/${t},") {
+            return true
+        }
+    }
+    false
+}
+
+/// Return `url` if it is relative or uses an allowlisted scheme, otherwise `"#"`.
+///
+/// Browsers ignore ASCII whitespace/control characters inside a scheme
+/// (`java\tscript:`), so those are stripped before the scheme check.
+pub fn sanitize_url(url: string) -> string {
+    let mut probe = ""
+    for c in url.chars() {
+        if !c.is_control() && !c.is_whitespace() {
+            probe.push(c)
+        }
+    }
+    let probe = probe.to_lowercase()
+    match probe.find(":") {
+        None => url,
+        Some(i) => {
+            let head = probe[0..i].to_string()
+            // A '/', '?' or '#' before ':' means the colon is not a scheme separator.
+            if head.contains("/") || head.contains("?") || head.contains("#") {
+                return url
+            }
+            if is_safe_scheme(head) || is_safe_data_image(probe) {
+                url
+            } else {
+                "#"
+            }
+        },
+    }
+}
+
+fn is_blocked_tag(lower: string) -> bool {
+    lower == "script" || lower == "iframe" || lower == "object" || lower == "embed" || lower == "base" || lower == "noscript"
+}
+
+/// True for `[a-zA-Z][a-zA-Z0-9-]*` tags that are not blocked.
+pub fn is_valid_tag(tag: string) -> bool {
+    let mut first = true
+    for c in tag.chars() {
+        if first {
+            if !c.is_ascii_alphabetic() {
+                return false
+            }
+            first = false
+        } else if !(c.is_ascii_alphanumeric() || c == '-') {
+            return false
+        }
+    }
+    if first {
+        return false
+    }
+    !is_blocked_tag(tag.to_lowercase())
+}
+
+/// True for attribute names that cannot terminate the tag or inject other attributes.
+pub fn is_valid_attr_name(name: string) -> bool {
+    if name.len() == 0 {
+        return false
+    }
+    for c in name.chars() {
+        if !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == ':' || c == '.') {
+            return false
+        }
+    }
+    true
+}
+
+/// Static attributes named `onclick`, `onerror`, ... are inline script; always rejected.
+/// Event handlers must be `VAttr::Event` (`on_click`).
+pub fn is_inline_handler_name(name: string) -> bool {
+    let n = name.to_lowercase()
+    n.starts_with("on") && !n.starts_with("on_") && n.len() > 2
+}
+
+/// Decide the value to emit for an attribute, or `None` to drop it.
+pub fn safe_attr(name: string, value: string) -> Option<string> {
+    if !is_valid_attr_name(name.clone()) || is_inline_handler_name(name.clone()) {
+        return None
+    }
+    if is_url_attr(name) {
+        Some(sanitize_url(value))
+    } else {
+        Some(value)
+    }
+}

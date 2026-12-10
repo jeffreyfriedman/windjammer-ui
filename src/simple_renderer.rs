@@ -161,7 +161,7 @@ fn write_html(vnode: &crate::simple_vnode::VNode, out: &mut String) {
             out.push_str(tag);
             for (key, value) in attrs {
                 if let VAttr::Static(v) | VAttr::Dynamic(v) = value {
-                    out.push_str(&format!(" {}=\"{}\"", key, escape_attr(v)));
+                    out.push_str(&format!(" {}=\"{}\"", key, escape_attr(v).as_str()));
                 }
             }
             out.push('>');
@@ -276,7 +276,7 @@ mod xss_tests {
 
     #[test]
     fn raw_html_is_the_only_unescaped_path() {
-        let h = render_to_html(&el("div", vec![], vec![VNode::raw(crate::escape::RawHtml::new("<b>trusted</b>"))]));
+        let h = render_to_html(&el("div", vec![], vec![VNode::raw(crate::escape::RawHtml::new("<b>trusted</b>".to_string()))]));
         assert_eq!(h, "<div><b>trusted</b></div>");
     }
 
