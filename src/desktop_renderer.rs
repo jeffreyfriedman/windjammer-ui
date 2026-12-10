@@ -3,7 +3,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use crate::simple_vnode::{VAttr, VNode};
 #[cfg(not(target_arch = "wasm32"))]
-use egui::{Color32, Context, Frame, Margin, RichText, Rounding, Stroke, Ui};
+use egui::{Color32, Context, CornerRadius, Frame, Margin, RichText, Stroke, Ui};
 #[cfg(not(target_arch = "wasm32"))]
 use std::cell::RefCell;
 #[cfg(not(target_arch = "wasm32"))]
@@ -36,7 +36,7 @@ impl DesktopRenderer {
         // Render the root VNode, which should be a Container
         // We need to handle it specially to fill the entire window
         egui::CentralPanel::default()
-            .frame(Frame::none().fill(Color32::from_rgb(30, 30, 30)))
+            .frame(Frame::new().fill(Color32::from_rgb(30, 30, 30)))
             .show(ctx, |ui| {
                 // Get full screen size
                 let screen_size = ctx.screen_rect().size();
@@ -127,7 +127,7 @@ impl DesktopRenderer {
 
         let button = egui::Button::new(RichText::new(&label).color(text_color))
             .fill(bg_color)
-            .rounding(Rounding::same(3.0));
+            .corner_radius(CornerRadius::same(3));
 
         let response = ui.add_enabled(!disabled, button);
 
@@ -171,9 +171,9 @@ impl DesktopRenderer {
             let available_height = ui.available_height();
 
             let frame = if let Some(color) = bg_color {
-                Frame::none().fill(color).inner_margin(Margin::same(8.0))
+                Frame::new().fill(color).inner_margin(Margin::same(8))
             } else {
-                Frame::none()
+                Frame::new()
             };
 
             frame.show(ui, |ui| {
@@ -231,7 +231,7 @@ impl DesktopRenderer {
                     }
                 });
             } else if let Some(color) = bg_color {
-                Frame::none().fill(color).show(ui, |ui| {
+                Frame::new().fill(color).show(ui, |ui| {
                     ui.vertical(|ui| {
                         for child in children {
                             self.render_vnode(ui, child);
@@ -283,8 +283,8 @@ impl DesktopRenderer {
             Frame::group(ui.style())
                 .fill(Color32::from_rgb(37, 37, 38))
                 .stroke(Stroke::new(1.0, Color32::from_rgb(62, 62, 66)))
-                .rounding(Rounding::same(5.0))
-                .inner_margin(Margin::same(0.0))
+                .corner_radius(CornerRadius::same(5))
+                .inner_margin(Margin::same(0))
                 .show(ui, |ui| {
                     ui.vertical(|ui| {
                         // Collapsible header
@@ -296,17 +296,17 @@ impl DesktopRenderer {
                                 true,
                             )
                             .show_header(ui, |ui| {
-                                Frame::none()
+                                Frame::new()
                                     .fill(Color32::from_rgb(45, 45, 48))
-                                    .inner_margin(Margin::same(8.0))
+                                    .inner_margin(Margin::same(8))
                                     .show(ui, |ui| {
                                         ui.label(RichText::new(&header_text).strong());
                                     });
                             })
                             .body(|ui| {
                                 // Body - fill remaining space
-                                Frame::none()
-                                    .inner_margin(Margin::same(8.0))
+                                Frame::new()
+                                    .inner_margin(Margin::same(8))
                                     .show(ui, |ui| {
                                         egui::ScrollArea::both().auto_shrink([false, false]).show(
                                             ui,
@@ -320,8 +320,8 @@ impl DesktopRenderer {
                             });
                         } else {
                             // No header, just render body
-                            Frame::none()
-                                .inner_margin(Margin::same(8.0))
+                            Frame::new()
+                                .inner_margin(Margin::same(8))
                                 .show(ui, |ui| {
                                     egui::ScrollArea::both().auto_shrink([false, false]).show(
                                         ui,
@@ -600,9 +600,9 @@ impl DesktopRenderer {
         egui::ScrollArea::both()
             .id_salt("code_editor_scroll")
             .show(ui, |ui| {
-                Frame::none()
+                Frame::new()
                     .fill(Color32::from_rgb(30, 30, 30))
-                    .inner_margin(Margin::same(10.0))
+                    .inner_margin(Margin::same(10))
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
                             // Find line numbers and code content
@@ -696,9 +696,9 @@ impl DesktopRenderer {
     }
 
     fn render_code_block(&mut self, ui: &mut Ui, children: &[VNode]) {
-        Frame::none()
+        Frame::new()
             .fill(Color32::from_rgb(30, 30, 30))
-            .inner_margin(Margin::same(10.0))
+            .inner_margin(Margin::same(10))
             .show(ui, |ui| {
                 ui.style_mut().override_text_style = Some(egui::TextStyle::Monospace);
                 for child in children {

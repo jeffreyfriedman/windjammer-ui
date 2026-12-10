@@ -2,7 +2,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use crate::simple_vnode::{VNode, VAttr};
 #[cfg(not(target_arch = "wasm32"))]
-use egui::{Context, Ui, RichText, Color32, Frame, Margin, Rounding, Stroke};
+use egui::{Context, Ui, RichText, Color32, CornerRadius, Frame, Margin, Stroke};
 #[cfg(not(target_arch = "wasm32"))]
 use std::rc::Rc;
 #[cfg(not(target_arch = "wasm32"))]
@@ -30,7 +30,7 @@ impl DesktopRendererV2 {
                 // Render toolbar at top
                 egui::TopBottomPanel::top("toolbar")
                     .exact_height(50.0)
-                    .frame(Frame::none().fill(Color32::from_rgb(45, 45, 48)).inner_margin(Margin::same(8.0)))
+                    .frame(Frame::new().fill(Color32::from_rgb(45, 45, 48)).inner_margin(Margin::same(8)))
                     .show(ctx, |ui| {
                         self.render_vnode(ui, &children[0]);
                     });
@@ -38,7 +38,7 @@ impl DesktopRendererV2 {
                 // Render status bar at bottom
                 egui::TopBottomPanel::bottom("status_bar")
                     .exact_height(30.0)
-                    .frame(Frame::none().fill(Color32::from_rgb(0, 122, 204)).inner_margin(Margin::same(4.0)))
+                    .frame(Frame::new().fill(Color32::from_rgb(0, 122, 204)).inner_margin(Margin::same(4)))
                     .show(ctx, |ui| {
                         if children.len() > 2 {
                             self.render_vnode(ui, &children[children.len() - 1]);
@@ -48,7 +48,7 @@ impl DesktopRendererV2 {
                 // Render console at bottom (above status bar)
                 egui::TopBottomPanel::bottom("console")
                     .exact_height(200.0)
-                    .frame(Frame::none().fill(Color32::from_rgb(30, 30, 30)))
+                    .frame(Frame::new().fill(Color32::from_rgb(30, 30, 30)))
                     .show(ctx, |ui| {
                         if children.len() > 2 {
                             self.render_vnode(ui, &children[children.len() - 2]);
@@ -57,7 +57,7 @@ impl DesktopRendererV2 {
 
                 // Render main content in center (fills remaining space)
                 egui::CentralPanel::default()
-                    .frame(Frame::none().fill(Color32::from_rgb(30, 30, 30)))
+                    .frame(Frame::new().fill(Color32::from_rgb(30, 30, 30)))
                     .show(ctx, |ui| {
                         if children.len() > 1 {
                             self.render_vnode(ui, &children[1]);
@@ -248,7 +248,7 @@ impl DesktopRendererV2 {
 
         let button = egui::Button::new(RichText::new(&label).color(text_color))
             .fill(bg_color)
-            .rounding(Rounding::same(4.0));
+            .corner_radius(CornerRadius::same(4));
 
         if ui.add(button).clicked() {
             println!("🔘 Button '{}' clicked!", label);
