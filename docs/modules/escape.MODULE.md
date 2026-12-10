@@ -1,4 +1,4 @@
-# escape (`src/escape.rs`)
+# escape (`src/components_wj/escape.wj`)
 
 **Purpose.** The single place that decides what is safe to emit as HTML.
 
@@ -18,5 +18,5 @@
 **Allowed imports.** std only.
 **Entry points.** `escape_text`, `escape_attr`, `sanitize_url`, `safe_attr`, `is_valid_tag`,
 `is_valid_attr_name`, `RawHtml`, `Escaped`.
-**Tests.** Unit tests in `src/escape.rs`; renderer-level corpus in `src/simple_renderer.rs`
+**Tests.** Interpreted and compiled tests in `src/components_wj/escape_test.wj` and `safe_dom_js_test.wj`; renderer-level corpus in `src/simple_renderer.rs`
 (`xss_tests`); patch-level in `tests/dom_patch_test.rs`.

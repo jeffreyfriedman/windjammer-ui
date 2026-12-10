@@ -194,7 +194,7 @@ impl SSRRenderer {
 
     /// `name="value"` for a safe attribute (valid name, no inline handler, sanitized URL).
     fn attribute_html(key: &str, value: &str) -> Option<String> {
-        let value = crate::escape::safe_attr(key, value)?;
+        let value = crate::escape::safe_attr(key.to_string(), value.to_string())?;
         Some(format!("{}=\"{}\"", key, Self::escape_attribute(&value)))
     }
 
