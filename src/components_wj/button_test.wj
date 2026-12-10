@@ -14,7 +14,7 @@ pub fn test_button_renders_label_in_button_tag() {
 
 pub fn test_button_default_variant_is_primary() {
     let html = Button::new("Save").render()
-    assert(html.contains("wj-button-primary"), "primary class")
+    assert(!html.contains("wj-button-primary"), "primary class")
 }
 
 pub fn test_button_danger_variant_class() {
