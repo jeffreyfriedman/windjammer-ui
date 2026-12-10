@@ -20,4 +20,4 @@ Two systems coexist for a long period; discipline needed to delete.
 Accepted as written: "Accept, domain in apps (Recommended)".
 
 - The deletion schedule above is approved. Legacy signals, vdom, renderer, ssr, platform placeholders, the proc-macro crate and stale generated copies are deleted as the replacements land (roadmap item P3).
-- Business-domain components (finance, ledger and other application-specific widgets) live in the consuming apps, such as LedgerKit, and not in windjammer-ui. windjammer-ui keeps only general-purpose kit components, the layered core and the platform wrappers. Apps depend on windjammer-ui's public API; the kit never depends on an app.
+- Business-domain components (application-specific widgets such as accounting or inventory screens) live in the consuming apps, and not in windjammer-ui. windjammer-ui keeps only general-purpose kit components, the layered core and the platform wrappers. Apps depend on windjammer-ui's public API; the kit never depends on an app.
