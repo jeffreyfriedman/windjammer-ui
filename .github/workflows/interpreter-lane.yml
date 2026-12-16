@@ -1,0 +1,35 @@
+name: Interpreter lane
+
+# The kit's tests run under the interpreter: no cargo, no compile (roadmap U5, item P1).
+on:
+  pull_request:
+  push:
+    branches: [ main, refactor/engine-phase16 ]
+
+permissions:
+  contents: read
+
+jobs:
+  interpreter:
+    name: wj test --interpret src/components_wj
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-wj
+      - name: Interpreted component tests
+        run: wj test --interpret src/components_wj
+      - name: Warning count may only go down
+        run: |
+          summary=$(wj check src/components_wj 2>&1 | tail -1)
+          echo "$summary"
+          count=$(echo "$summary" | sed -E 's/.* ([0-9]+) warning\(s\).*/\1/')
+          baseline=$(cat tools/wj_warnings.baseline)
+          echo "warnings: $count (baseline $baseline)"
+          if [ "$count" -gt "$baseline" ]; then
+            echo "warning count went up; fix the new warnings" >&2
+            exit 1
+          fi
+          if [ "$count" -lt "$baseline" ]; then
+            echo "warning count went down; lower tools/wj_warnings.baseline to $count in this PR" >&2
+            exit 1
+          fi
