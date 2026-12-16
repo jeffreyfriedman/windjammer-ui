@@ -22,14 +22,13 @@ jobs:
         run: |
           summary=$(wj check src/components_wj 2>&1 | tail -1)
           echo "$summary"
-          count=$(echo "$summary" | sed -E 's/.* ([0-9]+) warning\(s\).*/\1/')
-          baseline=$(cat tools/wj_warnings.baseline)
-          echo "warnings: $count (baseline $baseline)"
-          if [ "$count" -gt "$baseline" ]; then
-            echo "warning count went up; fix the new warnings" >&2
+          sh tools/check_warning_count.sh "$summary" tools/wj_warnings.baseline
+      - name: Warning gate fails on an unparsable summary (must-fail)
+        run: |
+          rc=0
+          sh tools/check_warning_count.sh "wj check: garbled output" tools/wj_warnings.baseline || rc=$?
+          if [ "$rc" -ne 2 ]; then
+            echo "gate must exit 2 on a garbled summary, got $rc" >&2
             exit 1
           fi
-          if [ "$count" -lt "$baseline" ]; then
-            echo "warning count went down; lower tools/wj_warnings.baseline to $count in this PR" >&2
-            exit 1
-          fi
+          echo "garbled summary rejected"
