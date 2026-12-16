@@ -72,7 +72,7 @@ pub fn component(_attr: TokenStream, item: TokenStream) -> TokenStream {
             /// Create a component with custom initial values
             pub fn with_state(#(#field_names: #field_types),*) -> Self {
                 Self {
-                    #(#field_names),*
+                    #(#field_names: Default::default()),*
                 }
             }
         }
