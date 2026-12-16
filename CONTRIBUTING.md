@@ -38,6 +38,10 @@ You need a recent stable Rust toolchain (see `rust-version` in `Cargo.toml`) and
 
 Every behavior change comes with a test that fails without the change.
 
+## Rust ratchet
+
+Hand-written `.rs` lines may only go down. `tools/rs_ratchet.wj` counts tracked `.rs` files (outside `target/` and `src/components/generated/`) and compares them with `tools/rs_ratchet.baseline` (`<lines> <files>`). It fails when the count is above the baseline, and when it is below the baseline and the baseline was not lowered in the same PR. Run it with `wj run --interpret --allow process=git tools/rs_ratchet.wj`; CI runs it on every pull request.
+
 ## Public hygiene gate
 
 This repository is public. A repo-local gate fails when a tracked file name or file content matches a forbidden-term pattern (private project names, personal paths). It is `tests/public_hygiene_test.rs` (`cargo test --test public_hygiene_test`), which reads the committed pattern list in `docs/public-hygiene-patterns.txt` and includes a self-test that proves it can fail.

@@ -1,0 +1,21 @@
+name: Rust ratchet
+
+# Hand-written .rs lines may only go down (roadmap U5, item P0).
+# Runs on every pull request, whatever its base branch, and on trunk pushes.
+on:
+  pull_request:
+  push:
+    branches: [ main, refactor/engine-phase16 ]
+
+permissions:
+  contents: read
+
+jobs:
+  rs-ratchet:
+    name: rs_ratchet (interpreted)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-wj
+      - name: Count hand-written Rust against the baseline
+        run: wj run --interpret --allow process=git tools/rs_ratchet.wj
