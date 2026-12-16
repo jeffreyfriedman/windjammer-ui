@@ -1,0 +1,31 @@
+// Smoke tests for the Button component, run interpreted:
+//   wj test --interpret src/components_wj
+// Imports use `crate::` until the interpreter resolves `super::` type paths (roadmap gap G1).
+
+use crate::button::Button
+use crate::button::ButtonVariant
+use crate::traits::Renderable
+
+pub fn test_button_renders_label_in_button_tag() {
+    let html = Button::new("Save").render()
+    assert(html.contains("<button"), "button tag")
+    assert(html.contains("Save"), "label text")
+}
+
+pub fn test_button_default_variant_is_primary() {
+    let html = Button::new("Save").render()
+    assert(html.contains("wj-button-primary"), "primary class")
+}
+
+pub fn test_button_danger_variant_class() {
+    let html = Button::new("Delete").variant(ButtonVariant::Danger).render()
+    assert(html.contains("wj-button-danger"), "danger class")
+    assert(!html.contains("wj-button-primary"), "no primary class")
+}
+
+pub fn test_button_disabled_attribute() {
+    let on = Button::new("Go").disabled(true).render()
+    let off = Button::new("Go").render()
+    assert(on.contains("disabled"), "disabled attribute present")
+    assert(!off.contains("disabled"), "disabled attribute absent")
+}

@@ -1,4 +1,4 @@
-// Tests for the escape kernel. Ported one-to-one from the former Rust unit tests in src/escape.rs.
+// Tests for the escape kernel. Ported from the former Rust unit tests in src/escape.rs, plus 2 added cases.
 // Run interpreted (`wj test --interpret src/components_wj`) and compiled (`wj test src/components_wj`).
 
 use crate::escape::escape_attr
