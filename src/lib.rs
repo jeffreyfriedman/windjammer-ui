@@ -67,8 +67,8 @@ pub mod component;
 pub mod dom_patch;
 #[cfg(all(target_arch = "wasm32", feature = "web"))]
 pub mod kit_mount;
-pub mod escape;
-pub mod safe_dom_js;
+// Escape kernel and safe DOM helper are Windjammer modules (src/components_wj/escape.wj, safe_dom_js.wj).
+pub use components::generated::{escape, safe_dom_js};
 pub mod component_runtime;
 pub mod components; // Component library
 pub mod events;

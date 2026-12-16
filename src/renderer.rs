@@ -407,8 +407,8 @@ impl DesktopRenderer {
 
                 // Add attributes
                 for (key, value) in &element.attrs {
-                    if let Some(v) = crate::escape::safe_attr(key, value) {
-                        html.push_str(&format!(" {}=\"{}\"", key, crate::escape::escape_attr(&v)));
+                    if let Some(v) = crate::escape::safe_attr(key.to_string(), value.to_string()) {
+                        html.push_str(&format!(" {}=\"{}\"", key, crate::escape::escape_attr(&v).into_string()));
                     }
                 }
 
