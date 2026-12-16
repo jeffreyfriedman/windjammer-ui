@@ -20,7 +20,7 @@ Highest-risk first: `Text`, `Button` labels, `Alert`, `Input` (`value`, `placeho
 The hand-maintained domain components (register/matching tables, bearer-token fetch and shell runtimes) and their
 embedded-JS tests were removed from this crate and now live in the consuming application. Their `*_html` fields use
 `escape::RawHtml` (`RawHtml::new(markup)` for trusted markup, `RawHtml::text(s)` for escaped plain text).
-Shared DOM helpers remain in `src/safe_dom_js.rs` (`window.wjDom`: `setText`, `note`, `clear`, `setSafeHtml`,
+Shared DOM helpers remain in `src/components_wj/safe_dom_js.wj` (`window.wjDom`: `setText`, `note`, `clear`, `setSafeHtml`,
 `setTrustedHtml`); no runtime in this crate assigns `innerHTML`/`outerHTML` or calls `eval`.
 
 ## Legacy `vdom` string renderers

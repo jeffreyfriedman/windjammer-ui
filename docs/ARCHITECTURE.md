@@ -17,7 +17,7 @@ This document describes what exists today, not what is planned.
    the `Component` trait, `renderer.rs`, `ssr.rs` and `platform/*`, and has its own
    path-based diff that nothing in the app loop uses any more. It is not deleted because
    those callers have not been migrated (see gaps).
-3a. **Escaping (`escape.rs`)** - escape-by-default policy: `escape_text`/`escape_attr`,
+3a. **Escaping (`components_wj/escape.wj`)** - escape-by-default policy: `escape_text`/`escape_attr`,
    `sanitize_url`, tag/attribute-name validation, and the explicit `RawHtml` opt-out.
    `VNode::sanitized()` applies it to a tree; `simple_renderer::render_to_html` and the
    patcher both consume sanitized trees.
