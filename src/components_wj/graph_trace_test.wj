@@ -1,6 +1,6 @@
 // Node graph execution trace overlay (graph debugger UI).
 
-use super::node_graph::NodeGraph
+use crate::node_graph::NodeGraph
 
 pub fn test_apply_execution_trace_highlights_nodes() {
     let mut ids = Vec::new()
@@ -11,7 +11,7 @@ pub fn test_apply_execution_trace_highlights_nodes() {
 }
 
 pub fn test_trace_highlight_sets_active_class() {
-    let mut node = super::node_graph::GraphNode::new("n1", "Spawn", super::node_graph::NodeCategory::Event)
+    let mut node = crate::node_graph::GraphNode::new("n1", "Spawn", crate::node_graph::NodeCategory::Event)
     node = node.trace_highlight(true)
     assert(node.trace_active, "trace highlight flag set")
 }
