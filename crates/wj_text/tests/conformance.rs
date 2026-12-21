@@ -95,12 +95,12 @@ fn line_height_and_baseline_come_from_the_font_vertical_metrics() {
     for size in [12.0f32, 20.0, 48.0] {
         let l = e.layout("Hxg", size, None);
         let font_line = (asc - desc + gap) * size / upem;
-        // Parley may round or apply a line-height multiple close to the font's; within 2% of the
-        // font line and with the baseline below the ascent's share of it.
-        assert!((l.height - font_line).abs() <= font_line * 0.02, "size {size}: height {} vs font line {font_line}", l.height);
+        // Line metrics are snapped to whole pixels, so allow one pixel; a wrong size or the wrong
+        // font's metrics is off by more than that at these sizes.
+        assert!((l.height - font_line).abs() <= 1.0, "size {size}: height {} vs font line {font_line}", l.height);
         let baseline = l.runs[0].y;
         let ascent = asc * size / upem;
-        assert!((baseline - ascent).abs() <= font_line * 0.02, "size {size}: baseline {baseline} vs ascent {ascent}");
+        assert!((baseline - ascent).abs() <= 1.0, "size {size}: baseline {baseline} vs ascent {ascent}");
     }
 }
 
@@ -124,7 +124,9 @@ fn lines_break_at_spaces_when_the_next_word_does_not_fit() {
     let text = "abc abc abc abc abc";
     let l = e.layout(text, 16.0, Some(two + 0.5));
     assert_eq!(lines(&l, text), ["abc abc", "abc abc", "abc"]);
-    assert!(l.width <= two + 0.5, "no line is wider than the limit: {}", l.width);
+    // The reported width includes the trailing space that hangs at the end of a wrapped line.
+    let space = e.layout(" ", 16.0, None).width;
+    assert!(l.width <= two + space + 0.5, "no line is wider than the limit plus its hanging space: {}", l.width);
 }
 
 #[test]
