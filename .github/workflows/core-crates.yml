@@ -1,0 +1,24 @@
+name: Core crates conformance
+
+# Runs the paint and text conformance fixtures of the crates/ workspace (display-list projection,
+# text shaping, metrics, line breaking and text accessibility). The root test workflow does not
+# build crates/, so these fixtures need their own job.
+on:
+  push:
+    paths: ['crates/**', '.github/workflows/core-crates.yml']
+  pull_request:
+    paths: ['crates/**', '.github/workflows/core-crates.yml']
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  paint-and-text:
+    name: cargo test -p wj-paint -p wj-text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test paint and text crates
+        working-directory: crates
+        run: cargo test --release -p wj-paint -p wj-text
