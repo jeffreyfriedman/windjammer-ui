@@ -15,9 +15,25 @@ fn intersects(a: Rect, b: Rect) -> bool {
     a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
 }
 
+/// A scroll offset component that is not finite is treated as 0 (the node is not scrolled).
+fn finite_or_zero(v: f32) -> f32 {
+    if v.is_finite() {
+        v
+    } else {
+        0.0
+    }
+}
+
+/// Build the display list for `scene` in a `viewport`. A viewport that is not finite or has a
+/// non-positive width or height shows nothing: the result is an empty list and no node is visited.
+/// A non-finite scroll offset is treated as 0.
 pub fn build_display_list(scene: Scene, viewport: (f32, f32), text: &mut dyn TextLayouter) -> (DisplayList, BuildStats) {
     let mut list = DisplayList::new();
     let mut stats = BuildStats::default();
+    let (vw, vh) = viewport;
+    if !(vw.is_finite() && vh.is_finite() && vw > 0.0 && vh > 0.0) {
+        return (list, stats);
+    }
     let view = Rect::new(0.0, 0.0, viewport.0, viewport.1);
     walk(scene, scene.root(), 0.0, 0.0, view, text, &mut list, &mut stats);
     (list, stats)
@@ -68,6 +84,7 @@ fn walk(scene: Scene, node: NodeId, ox: f32, oy: f32, clip: Rect, text: &mut dyn
         clip
     };
     let (sx, sy) = scene.scroll(node);
+    let (sx, sy) = (finite_or_zero(sx), finite_or_zero(sy));
     for c in scene.children(node) {
         walk(scene, c, abs.x - sx, abs.y - sy, child_clip, text, out, stats);
     }
