@@ -98,6 +98,54 @@ jobs:
           
           echo "✅ Version incremented: $MAIN_VERSION → $CARGO_VERSION"
 
+  # Hand-written Rust may only go down (tools/rs_ratchet.wj). Runs under the interpreter with the
+  # pinned compiler; no cargo build of this crate is needed.
+  rs-ratchet:
+    name: Rust line ratchet
+    runs-on: ubuntu-latest
+    env:
+      # Compiler commit this gate runs with; its version stamp is checked after the build.
+      WINDJAMMER_REF: e9be460d4903e40cea2583a53eba98a895617d73
+      WINDJAMMER_STAMP: 056fb830fd
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Checkout windjammer (pinned)
+        uses: actions/checkout@v7
+        with:
+          repository: jeffreyfriedman/windjammer
+          ref: ${{ env.WINDJAMMER_REF }}
+          path: windjammer
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache wj build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            windjammer/target
+          key: wj-${{ env.WINDJAMMER_REF }}
+
+      - name: Build wj
+        working-directory: windjammer
+        run: |
+          unset CARGO_TARGET_DIR
+          cargo build --release -p windjammer --bin wj
+          ./target/release/wj --version | tee "$RUNNER_TEMP/wj-version"
+          grep -q "$WINDJAMMER_STAMP" "$RUNNER_TEMP/wj-version"
+
+      - name: Ratchet policy tests
+        run: |
+          "$GITHUB_WORKSPACE/windjammer/target/release/wj" test --interpret tools/rs_ratchet_core_test.wj
+
+      - name: Ratchet gate
+        run: |
+          "$GITHUB_WORKSPACE/windjammer/target/release/wj" run --interpret \
+            --allow process=git --allow 'fs.read=./**' tools/rs_ratchet.wj
+
   # Cross-platform tests - only run if quality checks pass
   test:
     name: Test on ${{ matrix.os }}
