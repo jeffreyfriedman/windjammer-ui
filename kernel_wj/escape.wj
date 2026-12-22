@@ -1,0 +1,131 @@
+// Escape kernel in Windjammer: the single place that decides what is safe to emit as HTML.
+// It mirrors src/escape.rs rule for rule, and kernel_wj/escape_test.wj pins every rule under the
+// interpreter. The builders in src/components_wj call this kernel once it replaces the Rust module.
+
+pub fn escape_text(input: string) -> string {
+    let mut out = ""
+    for c in input.chars() {
+        if c == '&' {
+            out = out + "&amp;"
+        } else if c == '<' {
+            out = out + "&lt;"
+        } else if c == '>' {
+            out = out + "&gt;"
+        } else if c == '"' {
+            out = out + "&quot;"
+        } else if c == '\'' {
+            out = out + "&#39;"
+        } else if c == '`' {
+            out = out + "&#96;"
+        } else {
+            out = out + c.to_string()
+        }
+    }
+    out
+}
+
+// Same escaping for a double- or single-quoted attribute value.
+pub fn escape_attr(input: string) -> string {
+    escape_text(input)
+}
+
+// Attributes whose value is a URL and must pass sanitize_url.
+pub fn is_url_attr(name: string) -> bool {
+    let n = name.to_lowercase()
+    n == "href" || n == "src" || n == "action" || n == "formaction" || n == "xlink:href"
+        || n == "poster" || n == "data" || n == "cite" || n == "background" || n == "ping" || n == "srcset"
+}
+
+fn is_safe_scheme(head: string) -> bool {
+    head == "http" || head == "https" || head == "mailto" || head == "tel"
+}
+
+fn is_safe_data_image(probe: string) -> bool {
+    let kinds = ["png", "gif", "jpeg", "jpg", "webp"]
+    for k in kinds {
+        if probe.starts_with("data:image/${k};") || probe.starts_with("data:image/${k},") {
+            return true
+        }
+    }
+    false
+}
+
+// Return `url` if it is relative or uses an allowlisted scheme, otherwise "#".
+// Browsers ignore ASCII whitespace and control characters inside a scheme ("java\tscript:"),
+// so those are stripped before the scheme check. Controls are the Unicode Cc set
+// (U+0000-001F and U+007F-009F), matching Rust's char::is_control.
+pub fn sanitize_url(url: string) -> string {
+    let mut probe = ""
+    for c in url.chars() {
+        let code = c as u32
+        if code < 32 || (code >= 127 && code <= 159) || c == ' ' { continue }
+        if c.is_whitespace() { continue }
+        probe = probe + c.to_string()
+    }
+    probe = probe.to_lowercase()
+    let colon = probe.find(":")
+    match colon {
+        None => url,
+        Some(i) => {
+            let head = probe.substring(0, i)
+            // A '/', '?' or '#' before ':' means the colon is not a scheme separator.
+            if head.contains("/") || head.contains("?") || head.contains("#") {
+                return url
+            }
+            if is_safe_scheme(head) || is_safe_data_image(probe) { url } else { "#" }
+        },
+    }
+}
+
+fn is_blocked_tag(tag: string) -> bool {
+    let t = tag.to_lowercase()
+    t == "script" || t == "iframe" || t == "object" || t == "embed" || t == "base" || t == "noscript"
+}
+
+fn is_ascii_alpha(c: char) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+
+fn is_ascii_digit(c: char) -> bool {
+    c >= '0' && c <= '9'
+}
+
+// True for `[a-zA-Z][a-zA-Z0-9-]*` tags that are not blocked.
+pub fn is_valid_tag(tag: string) -> bool {
+    if tag.len() == 0 { return false }
+    let mut first = true
+    for c in tag.chars() {
+        if first {
+            if !is_ascii_alpha(c) { return false }
+            first = false
+        } else if !(is_ascii_alpha(c) || is_ascii_digit(c) || c == '-') {
+            return false
+        }
+    }
+    !is_blocked_tag(tag)
+}
+
+// True for attribute names that cannot terminate the tag or inject other attributes.
+pub fn is_valid_attr_name(name: string) -> bool {
+    if name.len() == 0 { return false }
+    for c in name.chars() {
+        if !(is_ascii_alpha(c) || is_ascii_digit(c) || c == '-' || c == '_' || c == ':' || c == '.') {
+            return false
+        }
+    }
+    true
+}
+
+// Static attributes named `onclick`, `onerror`, ... are inline script and always rejected.
+pub fn is_inline_handler_name(name: string) -> bool {
+    let n = name.to_lowercase()
+    n.starts_with("on") && !n.starts_with("on_") && n.len() > 2
+}
+
+// The value to emit for an attribute, or None to drop it.
+pub fn safe_attr(name: string, value: string) -> Option<string> {
+    if !is_valid_attr_name(name) || is_inline_handler_name(name) {
+        return None
+    }
+    if is_url_attr(name) { Some(sanitize_url(value)) } else { Some(value) }
+}
