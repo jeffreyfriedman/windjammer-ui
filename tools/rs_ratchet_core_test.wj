@@ -1,0 +1,38 @@
+use crate::rs_ratchet_core::*
+
+pub fn test_counts_only_hand_written_rust() {
+    assert(is_counted("src/lib.rs"), "src/lib.rs counts")
+    assert(is_counted("crates/wj_layout/src/engine.rs"), "crate source counts")
+    assert(!is_counted("target/debug/build/x.rs"), "target is skipped")
+    assert(!is_counted("src/components/generated/button.rs"), "generated tree is skipped")
+    assert(!is_counted("src/components_wj/button.wj"), "wj sources are not Rust")
+    assert(is_counted("src/components/generated_extra.rs"), "only the generated directory is skipped")
+}
+
+pub fn test_line_count_matches_wc() {
+    assert_eq(line_count(""), 0)
+    assert_eq(line_count("a\n"), 1)
+    assert_eq(line_count("a\nb\n"), 2)
+    assert_eq(line_count("a\nb"), 2)
+}
+
+pub fn test_equal_to_baseline_passes() {
+    assert_eq(verdict(100, 4, 100, 4), "")
+}
+
+pub fn test_one_added_line_fails() {
+    let v = verdict(101, 4, 100, 4)
+    assert(v.starts_with("FAIL: hand-written Rust grew"), "added line is rejected: ${v}")
+}
+
+pub fn test_one_added_file_fails() {
+    let v = verdict(100, 5, 100, 4)
+    assert(v.starts_with("FAIL: hand-written Rust grew"), "added file is rejected: ${v}")
+}
+
+pub fn test_drop_without_baseline_update_fails() {
+    let v = verdict(90, 4, 100, 4)
+    assert(v.contains("lower tools/rs_ratchet.baseline"), "a win must be locked in: ${v}")
+    let w = verdict(100, 3, 100, 4)
+    assert(w.contains("lower tools/rs_ratchet.baseline"), "a deleted file must be locked in: ${w}")
+}
