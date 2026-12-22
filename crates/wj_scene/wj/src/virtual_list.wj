@@ -1,0 +1,15 @@
+// Index range [start, end) of rows to materialize for a fixed-row-height list. `overscan` rows are added on both
+// sides. Pure function; port of crates/wj_scene/src/virtual_list.rs.
+
+pub fn visible_range(scroll: f32, viewport: f32, row_height: f32, count: usize, overscan: usize) -> (usize, usize) {
+    if count == 0 || row_height <= 0.0 || viewport <= 0.0 {
+        return (0, 0)
+    }
+    let top = if scroll > 0.0 { scroll } else { 0.0 }
+    let first = (top / row_height).floor() as usize
+    let last = ((top + viewport) / row_height).ceil() as usize
+    let start = if first > overscan { first - overscan } else { 0 }
+    let start = if start < count { start } else { count }
+    let end = if last + overscan < count { last + overscan } else { count }
+    (start, end)
+}
