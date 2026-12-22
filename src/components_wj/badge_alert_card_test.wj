@@ -1,0 +1,77 @@
+// Render tests for the Badge, Alert and Card components.
+
+use crate::badge::{Badge, BadgeVariant, BadgeSize}
+use crate::alert::Alert
+use crate::card::Card
+use crate::traits::Renderable
+
+pub fn test_badge_defaults_to_default_medium() {
+    let html = Badge::new("New").render()
+    assert(html.contains("wj-badge-default"), "default variant class")
+    assert(html.contains("wj-badge-md"), "medium size class")
+    assert(html.contains(">New</span>"), "text is rendered")
+}
+
+pub fn test_badge_variant_and_size_classes() {
+    let html = Badge::new("Hot").variant(BadgeVariant::Danger).size(BadgeSize::Large).render()
+    assert(html.contains("wj-badge-danger"), "danger class")
+    assert(html.contains("wj-badge-lg"), "large class")
+    assert(!html.contains("wj-badge-default"), "no default class")
+}
+
+pub fn test_badge_error_aliases_danger() {
+    let html = Badge::new("x").variant(BadgeVariant::Error).render()
+    assert(html.contains("wj-badge-danger"), "error renders the danger class")
+}
+
+pub fn test_alert_variants_have_class_and_mark() {
+    let e = Alert::error("boom").render()
+    assert(e.contains("wj-alert-error"), "error class")
+    assert(e.contains(">Error</span>"), "error mark text")
+    let w = Alert::warning("careful").render()
+    assert(w.contains("wj-alert-warning"), "warning class")
+    let i = Alert::info("fyi").render()
+    assert(i.contains("wj-alert-info"), "info class")
+    assert(i.contains(">Note</span>"), "info mark text")
+    let s = Alert::success("ok").render()
+    assert(s.contains("wj-alert-success"), "success class")
+    assert(s.contains(">Done</span>"), "success mark text")
+}
+
+pub fn test_alert_is_a_status_region_with_message() {
+    let html = Alert::info("Saved").render()
+    assert(html.contains("role='status'"), "status role for assistive tech")
+    assert(html.contains("<span class='wj-alert-msg'>Saved</span>"), "message")
+}
+
+pub fn test_alert_title_only_when_set() {
+    let plain = Alert::error("m").render()
+    assert(!plain.contains("wj-alert-title"), "no title element without a title")
+    let titled = Alert::error("m").title("Failed").render()
+    assert(titled.contains("<strong class='wj-alert-title'>Failed</strong>"), "title element")
+}
+
+pub fn test_card_defaults() {
+    let html = Card::new().render()
+    assert(html.contains("class='wj-card'"), "card class")
+    assert(html.contains("padding: 16px"), "default padding")
+    assert(html.contains("background-color: #fff"), "default background")
+    assert(html.contains("border: 1px solid #e0e0e0"), "default border")
+    assert(!html.contains("wj-card-title"), "no title element without a title")
+}
+
+pub fn test_card_title_and_children_in_order() {
+    let html = Card::new().title("Stats").child("<p>one</p>").child("<p>two</p>").render()
+    assert(html.contains("wj-card-title"), "title element")
+    let t = html.find("Stats").unwrap_or(-1)
+    let a = html.find("<p>one</p>").unwrap_or(-1)
+    let b = html.find("<p>two</p>").unwrap_or(-1)
+    assert(t >= 0 && a > t && b > a, "title, then children in insertion order")
+}
+
+pub fn test_card_style_overrides() {
+    let html = Card::new().padding("4px").background_color("#000").border_color("#f00").render()
+    assert(html.contains("padding: 4px"), "padding override")
+    assert(html.contains("background-color: #000"), "background override")
+    assert(html.contains("border: 1px solid #f00"), "border override")
+}
