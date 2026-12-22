@@ -1,0 +1,96 @@
+use crate::escape::*
+
+pub fn test_text_escape_neutralizes_markup_characters() {
+    let payloads = [
+        "<script>alert(1)</script>",
+        "\" onmouseover=\"alert(1)",
+        "' onfocus='alert(1)",
+        "</div><img src=x onerror=alert(1)>",
+        "&lt;already&gt;",
+        "`backtick`",
+        "<svg/onload=alert(1)>",
+    ]
+    for p in payloads {
+        let e = escape_text(p)
+        assert(!e.contains("<") && !e.contains(">") && !e.contains("\"") && !e.contains("'"), "unescaped: ${e}")
+    }
+}
+
+pub fn test_escape_is_not_idempotent_so_double_escaping_is_visible() {
+    assert_eq(escape_text("&lt;"), "&amp;lt;")
+}
+
+pub fn test_unicode_is_preserved() {
+    assert_eq(escape_text("héllo 日本語 🚀 <b>"), "héllo 日本語 🚀 &lt;b&gt;")
+}
+
+pub fn test_attr_breakout_quotes_are_escaped() {
+    assert_eq(escape_attr("\" onmouseover=\"x"), "&quot; onmouseover=&quot;x")
+    assert_eq(escape_attr("' onfocus='x"), "&#39; onfocus=&#39;x")
+}
+
+pub fn test_dangerous_url_schemes_are_neutralized() {
+    let urls = [
+        "javascript:alert(1)",
+        "JaVaScRiPt:alert(1)",
+        "  javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "java\nscript:alert(1)",
+        "vbscript:msgbox(1)",
+        "data:text/html,<script>alert(1)</script>",
+        "data:image/svg+xml;base64,AAAA",
+        "file:///etc/passwd",
+    ]
+    for u in urls {
+        assert_eq(sanitize_url(u), "#")
+    }
+}
+
+pub fn test_safe_urls_pass_through() {
+    let urls = [
+        "https://example.com/a?b=c:d",
+        "http://x.test",
+        "mailto:a@b.c",
+        "tel:+15551234",
+        "/path:with:colons",
+        "relative/path",
+        "#frag:ment",
+        "?q=a:b",
+        "data:image/png;base64,AAAA",
+        "",
+    ]
+    for u in urls {
+        assert_eq(sanitize_url(u), u)
+    }
+}
+
+pub fn test_entity_encoded_scheme_is_escaped_on_output() {
+    let u = sanitize_url("javascript&colon;alert(1)")
+    assert_eq(escape_attr(u), "javascript&amp;colon;alert(1)")
+}
+
+pub fn test_tag_validation() {
+    assert(is_valid_tag("div") && is_valid_tag("my-element") && is_valid_tag("H1"), "plain tags are valid")
+    let bad = ["", "1a", "div onclick=x", "a>b", "script", "SCRIPT", "iframe", "a/b"]
+    for t in bad {
+        assert(!is_valid_tag(t), "tag should be rejected: ${t}")
+    }
+}
+
+pub fn test_attr_name_validation() {
+    assert(is_valid_attr_name("data-x") && is_valid_attr_name("aria-label") && is_valid_attr_name("xlink:href"), "plain names are valid")
+    let bad = ["", "a b", "a=b", "a\"b", "a>b", "a/b"]
+    for n in bad {
+        assert(!is_valid_attr_name(n), "name should be rejected: ${n}")
+    }
+}
+
+pub fn test_safe_attr_drops_inline_handlers_and_sanitizes_urls() {
+    assert(safe_attr("onclick", "alert(1)").is_none(), "onclick dropped")
+    assert(safe_attr("OnError", "x").is_none(), "OnError dropped")
+    assert_eq(safe_attr("on_click", "x") ?? "<dropped>", "x")
+    assert_eq(safe_attr("href", "javascript:x") ?? "<dropped>", "#")
+    assert_eq(safe_attr("HREF", "javascript:x") ?? "<dropped>", "#")
+    assert_eq(safe_attr("class", "a b") ?? "<dropped>", "a b")
+    assert(safe_attr("a b", "x").is_none(), "bad name dropped")
+}
