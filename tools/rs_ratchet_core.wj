@@ -1,0 +1,37 @@
+// Ratchet policy for hand-written Rust in this crate: lines may only go down, and every drop must be
+// locked in by lowering the baseline in the same PR. Pure functions only, so the policy is testable
+// without touching the file system.
+
+// Paths the ratchet does not count: build output and the committed generated tree.
+pub fn is_counted(path: string) -> bool {
+    if !path.ends_with(".rs") { return false }
+    if path.starts_with("target/") { return false }
+    if path.starts_with("src/components/generated/") { return false }
+    true
+}
+
+// Newline count of a file body, plus one for a last line that has no trailing newline (same as `wc -l`
+// for newline-terminated files).
+pub fn line_count(body: string) -> i64 {
+    if body.len() == 0 { return 0 }
+    let mut n: i64 = 0
+    for c in body.chars() {
+        if c == '\n' { n = n + 1 }
+    }
+    if !body.ends_with("\n") { n = n + 1 }
+    n
+}
+
+// Verdict for a measured count against the baseline. Empty string means pass.
+pub fn verdict(lines: i64, files: i64, base_lines: i64, base_files: i64) -> string {
+    if lines > base_lines {
+        return "FAIL: hand-written Rust grew from ${base_lines} to ${lines} lines; port it to .wj or delete something"
+    }
+    if files > base_files {
+        return "FAIL: hand-written Rust grew from ${base_files} to ${files} files"
+    }
+    if lines < base_lines || files < base_files {
+        return "FAIL: hand-written Rust shrank to ${lines} lines in ${files} files; lower tools/rs_ratchet.baseline to \"${lines} ${files}\" in this PR"
+    }
+    ""
+}
