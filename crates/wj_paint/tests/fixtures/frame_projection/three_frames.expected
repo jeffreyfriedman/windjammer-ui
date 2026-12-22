@@ -1,0 +1,28 @@
+frame 0 viewport=200x120 cmds=8 visited=6 culled=1
+  fill_rrect x=0 y=0 w=200 h=120 r=0 rgba=ffffffff
+  fill_rrect x=10 y=10 w=180 h=60 r=4 rgba=f0f0f0ff
+  stroke_rrect x=10 y=10 w=180 h=60 r=4 width=1 rgba=808080ff
+  push_clip x=10 y=10 w=180 h=60 r=4
+  text font=7 size=16 x=10 y=22 rgba=141414ff glyphs=97@0,0 108@8,0 112@16,0 104@24,0 97@32,0
+  text font=7 size=16 x=10 y=52 rgba=141414ff glyphs=98@0,0 101@8,0 116@16,0 97@24,0
+  pop_clip
+  text font=7 size=12 x=10 y=89 rgba=006000ff glyphs=79@0,0 75@6,0
+frame 1 viewport=200x120 cmds=10 visited=6 culled=1
+  fill_rrect x=0 y=0 w=200 h=120 r=0 rgba=ffffffff
+  fill_rrect x=10 y=10 w=180 h=60 r=4 rgba=f0f0f0ff
+  stroke_rrect x=10 y=10 w=180 h=60 r=4 width=1 rgba=808080ff
+  push_clip x=10 y=10 w=180 h=60 r=4
+  text font=7 size=16 x=10 y=22 rgba=141414ff glyphs=98@0,0 101@8,0 116@16,0 97@24,0
+  text font=7 size=16 x=10 y=52 rgba=141414ff glyphs=103@0,0 97@8,0 109@16,0 109@24,0 97@32,0
+  pop_clip
+  push_layer opacity=0.5
+  text font=7 size=12 x=10 y=89 rgba=006000ff glyphs=79@0,0 75@6,0
+  pop_layer
+frame 2 viewport=200x60 cmds=7 visited=6 culled=2
+  fill_rrect x=0 y=0 w=200 h=120 r=0 rgba=ffffffff
+  fill_rrect x=10 y=10 w=180 h=60 r=4 rgba=f0f0f0ff
+  stroke_rrect x=10 y=10 w=180 h=60 r=4 width=1 rgba=808080ff
+  push_clip x=10 y=10 w=180 h=60 r=4
+  text font=7 size=16 x=10 y=22 rgba=141414ff glyphs=98@0,0 101@8,0 116@16,0 97@24,0
+  text font=7 size=16 x=10 y=52 rgba=141414ff glyphs=103@0,0 97@8,0 109@16,0 109@24,0 97@32,0
+  pop_clip
