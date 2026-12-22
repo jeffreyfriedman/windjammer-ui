@@ -1,0 +1,59 @@
+use crate::measure::{FixedAdvanceMeasure, TextMeasure}
+
+pub fn test_single_line_without_max_width() {
+    let m = FixedAdvanceMeasure::new()
+    let (w, h) = m.measure("abcd", 10.0, None)
+    assert_eq(w, 20.0)
+    assert_eq(h, 12.0)
+}
+
+pub fn test_empty_text_has_zero_width_one_line() {
+    let m = FixedAdvanceMeasure::new()
+    let (w, h) = m.measure("", 10.0, None)
+    assert_eq(w, 0.0)
+    assert_eq(h, 12.0)
+}
+
+pub fn test_fits_within_max_width_stays_on_one_line() {
+    let m = FixedAdvanceMeasure::new()
+    let (w, h) = m.measure("abcd", 10.0, Some(100.0))
+    assert_eq(w, 20.0)
+    assert_eq(h, 12.0)
+}
+
+pub fn test_wraps_at_spaces() {
+    let m = FixedAdvanceMeasure::new()
+    // "aaaa bbbb" is 9 chars = 45 wide; at max 30 each 4-char word (20) is its own line.
+    let (w, h) = m.measure("aaaa bbbb", 10.0, Some(30.0))
+    assert_eq(w, 20.0)
+    assert_eq(h, 24.0)
+}
+
+pub fn test_three_words_pack_greedily() {
+    let m = FixedAdvanceMeasure::new()
+    // adv 5: "aa bb" = 25 fits in 30, adding " cc" = 40 does not.
+    let (w, h) = m.measure("aa bb cc", 10.0, Some(30.0))
+    assert_eq(w, 25.0)
+    assert_eq(h, 24.0)
+}
+
+pub fn test_long_word_overflows_max_width_unbroken() {
+    let m = FixedAdvanceMeasure::new()
+    let (w, h) = m.measure("abcdefghij", 10.0, Some(20.0))
+    assert_eq(w, 50.0)
+    assert_eq(h, 12.0)
+}
+
+pub fn test_nonpositive_max_width_is_ignored() {
+    let m = FixedAdvanceMeasure::new()
+    let (w, h) = m.measure("aaaa bbbb", 10.0, Some(0.0))
+    assert_eq(w, 45.0)
+    assert_eq(h, 12.0)
+}
+
+pub fn test_scales_with_font_size() {
+    let m = FixedAdvanceMeasure::new()
+    let (w, h) = m.measure("abcd", 20.0, None)
+    assert_eq(w, 40.0)
+    assert_eq(h, 24.0)
+}
