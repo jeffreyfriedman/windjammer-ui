@@ -1,0 +1,7 @@
+# Frame intent: one synthetic scene, three frames. Each line is one frame:
+#   frame viewport=<w>x<h> scroll=<y> badge_opacity=<o>
+# `scroll` is the vertical scroll offset of the clipping panel; `badge_opacity` is the badge's paint opacity.
+# Projection contract: tests/frame_projection.rs. The expected lists in three_frames.expected were derived by hand from that contract.
+frame viewport=200x120 scroll=0 badge_opacity=1
+frame viewport=200x120 scroll=30 badge_opacity=0.5
+frame viewport=200x60 scroll=30 badge_opacity=0.5

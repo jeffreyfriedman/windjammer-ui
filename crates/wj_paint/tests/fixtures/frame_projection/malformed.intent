@@ -1,0 +1,3 @@
+# Malformed frame intent: a zero-height viewport and a non-finite scroll offset. Parsing must reject it.
+frame viewport=200x120 scroll=0 badge_opacity=1
+frame viewport=200x0 scroll=NaN badge_opacity=1
