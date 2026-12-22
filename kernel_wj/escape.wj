@@ -52,12 +52,13 @@ fn is_safe_data_image(probe: string) -> bool {
 
 // Return `url` if it is relative or uses an allowlisted scheme, otherwise "#".
 // Browsers ignore ASCII whitespace and control characters inside a scheme ("java\tscript:"),
-// so those are stripped before the scheme check.
+// so those are stripped before the scheme check. Controls are the Unicode Cc set
+// (U+0000-001F and U+007F-009F), matching Rust's char::is_control.
 pub fn sanitize_url(url: string) -> string {
     let mut probe = ""
     for c in url.chars() {
         let code = c as u32
-        if code < 32 || code == 127 || c == ' ' { continue }
+        if code < 32 || (code >= 127 && code <= 159) || c == ' ' { continue }
         if c.is_whitespace() { continue }
         probe = probe + c.to_string()
     }

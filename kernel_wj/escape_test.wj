@@ -46,6 +46,28 @@ pub fn test_dangerous_url_schemes_are_neutralized() {
     }
 }
 
+// C1 controls (U+0080-009F) are ignored inside a scheme exactly like C0 controls, as in the Rust
+// sanitize_url (char::is_control). Observable on a safe scheme: stripping yields "https:", which
+// passes; without stripping the scheme is unknown and the URL would be replaced by "#".
+pub fn test_c1_controls_inside_a_scheme_are_stripped() {
+    let safe = [
+        "ht\u{80}tps://example.com/a",
+        "mail\u{9f}to:a@b.c",
+        "\u{81}http://x.test",
+    ]
+    for u in safe {
+        assert_eq(sanitize_url(u), u)
+    }
+    let blocked = [
+        "java\u{80}script:alert(1)",
+        "java\u{9f}script:alert(1)",
+        "\u{7f}javascript:alert(1)",
+    ]
+    for u in blocked {
+        assert_eq(sanitize_url(u), "#")
+    }
+}
+
 pub fn test_safe_urls_pass_through() {
     let urls = [
         "https://example.com/a?b=c:d",
