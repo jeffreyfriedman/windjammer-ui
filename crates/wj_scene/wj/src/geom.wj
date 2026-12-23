@@ -1,0 +1,58 @@
+// Scene geometry. Port of crates/wj_scene/src/geom.rs.
+
+pub struct Point {
+    pub x: f32,
+    pub y: f32,
+}
+
+pub struct Rect {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+impl Rect {
+    pub fn new(x: f32, y: f32, w: f32, h: f32) -> Rect {
+        Rect { x: x, y: y, w: w, h: h }
+    }
+
+    /// Half-open: the left and top edges are inside, the right and bottom edges are not.
+    pub fn contains(self, p: Point) -> bool {
+        p.x >= self.x && p.y >= self.y && p.x < self.x + self.w && p.y < self.y + self.h
+    }
+
+    pub fn translate(self, dx: f32, dy: f32) -> Rect {
+        Rect { x: self.x + dx, y: self.y + dy, w: self.w, h: self.h }
+    }
+}
+
+/// Non-premultiplied sRGB, 8 bits per channel.
+pub struct Color {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8,
+    pub a: u8,
+}
+
+impl Color {
+    pub fn transparent() -> Color {
+        Color { r: 0, g: 0, b: 0, a: 0 }
+    }
+
+    pub fn black() -> Color {
+        Color { r: 0, g: 0, b: 0, a: 255 }
+    }
+
+    pub fn white() -> Color {
+        Color { r: 255, g: 255, b: 255, a: 255 }
+    }
+
+    pub fn rgb(r: u8, g: u8, b: u8) -> Color {
+        Color { r: r, g: g, b: b, a: 255 }
+    }
+
+    pub fn rgba(r: u8, g: u8, b: u8, a: u8) -> Color {
+        Color { r: r, g: g, b: b, a: a }
+    }
+}

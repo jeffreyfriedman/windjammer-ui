@@ -1,0 +1,43 @@
+use crate::geom::{Point, Rect, Color}
+
+pub fn test_rect_contains_inside() {
+    let r = Rect::new(10.0, 20.0, 30.0, 40.0)
+    assert(r.contains(Point { x: 15.0, y: 25.0 }), "interior point")
+}
+
+pub fn test_rect_edges_are_half_open() {
+    let r = Rect::new(10.0, 20.0, 30.0, 40.0)
+    assert(r.contains(Point { x: 10.0, y: 20.0 }), "top-left corner is inside")
+    assert(!r.contains(Point { x: 40.0, y: 25.0 }), "right edge is outside")
+    assert(!r.contains(Point { x: 15.0, y: 60.0 }), "bottom edge is outside")
+}
+
+pub fn test_rect_excludes_outside() {
+    let r = Rect::new(10.0, 20.0, 30.0, 40.0)
+    assert(!r.contains(Point { x: 9.9, y: 25.0 }), "left of rect")
+    assert(!r.contains(Point { x: 15.0, y: 19.9 }), "above rect")
+}
+
+pub fn test_zero_size_rect_contains_nothing() {
+    let r = Rect::new(5.0, 5.0, 0.0, 0.0)
+    assert(!r.contains(Point { x: 5.0, y: 5.0 }), "empty rect")
+}
+
+pub fn test_translate_moves_origin_keeps_size() {
+    let r = Rect::new(1.0, 2.0, 3.0, 4.0).translate(10.0, -2.0)
+    assert_eq(r.x, 11.0)
+    assert_eq(r.y, 0.0)
+    assert_eq(r.w, 3.0)
+    assert_eq(r.h, 4.0)
+}
+
+pub fn test_color_constructors() {
+    let c = Color::rgb(1, 2, 3)
+    assert_eq(c.a, 255)
+    let t = Color::rgba(1, 2, 3, 4)
+    assert_eq(t.a, 4)
+    assert_eq(Color::transparent().a, 0)
+    assert_eq(Color::black().r, 0)
+    assert_eq(Color::black().a, 255)
+    assert_eq(Color::white().g, 255)
+}
