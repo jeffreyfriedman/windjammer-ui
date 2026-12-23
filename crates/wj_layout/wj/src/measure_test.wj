@@ -57,3 +57,11 @@ pub fn test_scales_with_font_size() {
     assert_eq(w, 40.0)
     assert_eq(h, 24.0)
 }
+
+pub fn test_word_exactly_filling_max_width_stays_on_the_line() {
+    let m = FixedAdvanceMeasure::new()
+    // adv 5: "aa bb" is exactly 25 wide, which fits max 25; " cc" then wraps.
+    let (w, h) = m.measure("aa bb cc", 10.0, Some(25.0))
+    assert_eq(w, 25.0)
+    assert_eq(h, 24.0)
+}
