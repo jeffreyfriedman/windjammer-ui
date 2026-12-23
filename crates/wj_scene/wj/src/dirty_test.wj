@@ -1,0 +1,41 @@
+use crate::dirty::Dirty
+
+pub fn test_none_is_empty() {
+    assert(Dirty::none().is_empty(), "none is empty")
+    assert(!Dirty::layout().is_empty(), "layout is not empty")
+}
+
+pub fn test_flag_bits_are_distinct() {
+    assert_eq(Dirty::layout().bits(), 1)
+    assert_eq(Dirty::paint().bits(), 2)
+    assert_eq(Dirty::semantics().bits(), 4)
+    assert_eq(Dirty::all().bits(), 7)
+}
+
+pub fn test_union_raises_both_flags() {
+    let d = Dirty::layout().union(Dirty::paint())
+    assert(d.contains(Dirty::layout()), "layout raised")
+    assert(d.contains(Dirty::paint()), "paint raised")
+    assert(!d.contains(Dirty::semantics()), "semantics not raised")
+    assert_eq(d.bits(), 3)
+}
+
+pub fn test_all_contains_every_flag() {
+    let a = Dirty::all()
+    assert(a.contains(Dirty::layout()), "layout")
+    assert(a.contains(Dirty::paint()), "paint")
+    assert(a.contains(Dirty::semantics()), "semantics")
+}
+
+pub fn test_union_is_idempotent() {
+    let d = Dirty::paint().union(Dirty::paint())
+    assert_eq(d.bits(), 2)
+}
+
+pub fn test_contains_none_is_always_true() {
+    assert(Dirty::paint().contains(Dirty::none()), "empty set is contained")
+}
+
+pub fn test_subset_does_not_contain_superset() {
+    assert(!Dirty::layout().contains(Dirty::all()), "layout alone lacks paint and semantics")
+}
