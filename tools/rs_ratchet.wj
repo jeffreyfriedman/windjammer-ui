@@ -1,0 +1,58 @@
+// Ratchet gate: hand-written Rust in this crate may only go down.
+//   wj run --interpret --allow process=git --allow fs.read=./** tools/rs_ratchet.wj
+//   wj run --interpret --allow process=git --allow fs.read=./** tools/rs_ratchet.wj -- --print
+// Counts lines in tracked .rs files outside target/ and src/components/generated/ and compares them
+// with tools/rs_ratchet.baseline ("<lines> <files>"). Exit 0 = pass, 1 = fail, 2 = tool error.
+// `--print` shows the measured "<lines> <files>" so a PR that removes Rust can update the baseline.
+use std::env
+use std::fs
+use std::process
+use std::strings
+use crate::rs_ratchet_core::*
+
+fn fail_tool(msg: string) {
+    println("ERROR rs_ratchet: ${msg}")
+    process.exit(2)
+}
+
+fn main() {
+    let listing = match process.run_with_args("git", ["ls-files", "*.rs"]) {
+        Ok(s) => s,
+        Err(e) => {
+            fail_tool("cannot run git ls-files: ${e}")
+            ""
+        },
+    }
+    let mut lines: i64 = 0
+    let mut files: i64 = 0
+    for path in strings.split(listing, "\n") {
+        if !is_counted(path) { continue }
+        match fs.read_to_string(path) {
+            Ok(body) => {
+                lines = lines + line_count(body)
+                files = files + 1
+            },
+            Err(e) => fail_tool("cannot read ${path}: ${e}"),
+        }
+    }
+    if env.args().contains("--print") {
+        println("${lines} ${files}")
+        return
+    }
+    let base = match fs.read_to_string("tools/rs_ratchet.baseline") {
+        Ok(s) => strings.split(strings.trim(s), " "),
+        Err(e) => {
+            fail_tool("cannot read tools/rs_ratchet.baseline: ${e}")
+            Vec::new()
+        },
+    }
+    if base.len() != 2 {
+        fail_tool("tools/rs_ratchet.baseline must hold \"<lines> <files>\"")
+    }
+    let v = verdict(lines, files, strings.parse_i32(base[0]) as i64, strings.parse_i32(base[1]) as i64)
+    if v != "" {
+        println(v)
+        process.exit(1)
+    }
+    println("rs_ratchet ok: ${lines} lines in ${files} files")
+}
