@@ -6130,9 +6130,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.49.0"
+version = "1.50.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72a2903cd7736441aac9df9d7688bd0ce48edccaadf181c3b90be801e81d3d86"
+checksum = "27ad5e34374e03cfffefc301becb44e9dc3c17584f414349ebe29ed26661822d"
 dependencies = [
  "bytes",
  "libc",
@@ -7260,7 +7260,7 @@ dependencies = [
 
 [[package]]
 name = "windjammer-ui"
-version = "0.4.3"
+version = "0.4.12"
 dependencies = [
  "cocoa",
  "console_error_panic_hook",
@@ -7292,7 +7292,7 @@ dependencies = [
 
 [[package]]
 name = "windjammer-ui-macro"
-version = "0.4.3"
+version = "0.4.12"
 dependencies = [
  "proc-macro2",
  "quote",
